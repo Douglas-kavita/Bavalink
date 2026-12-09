@@ -125,7 +125,18 @@
     return `KSh ${new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 }).format(amount)}`;
   }
 
-  function productImageUrl(product) { return String(product?.ownedImage || product?.image || "").trim(); }
+  const BEVALINK_PHOTOS = [
+    "IMG_20260530_005411_081%20(1).jpg",
+    "IMG_20260601_012026_005.jpg",
+    "Screenshot_20260812-160316.jpg",
+  ];
+  function photoFor(value) {
+    const key = String(value ?? "");
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+    return BEVALINK_PHOTOS[hash % BEVALINK_PHOTOS.length];
+  }
+  function productImageUrl(product) { return photoFor(product?.id ?? product?.sku ?? product?.name); }
 
   function imageSource(url) {
     const value = String(url || "").trim();
@@ -184,7 +195,7 @@
         product.categories.includes(category.name) &&
         productImageUrl(product)
       );
-      const image = category.image || productImageUrl(fallbackProduct) || "";
+      const image = photoFor(category.name);
       return `
         <article class="category-card" role="button" tabindex="0" data-category="${escapeHTML(category.name)}" aria-label="Shop ${escapeHTML(category.name)}">
           ${image ? `<img src="${escapeHTML(imageSource(image))}" alt="${escapeHTML(category.name)}" loading="eager" />` : `<div class="placeholder-image">B</div>`}
